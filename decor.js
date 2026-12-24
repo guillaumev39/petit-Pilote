@@ -3,7 +3,7 @@ const DECOR = (() => {
   const $ = s => document.querySelector(s);
   const suite = g => () => (g = (g*16807) % 2147483647) / 2147483647;
   // un banc de nuages : une rangée d'arcs, comme découpée aux ciseaux
-  function banc(l, h, graine, taille, creux = .5) { const r = suite(graine); let x = -taille*.6, y = h*creux, d = `M${x} ${h+40}V${y.toFixed(1)}`; while (x < l+taille) { const w = taille*(.55+r()*.75), ny = h*(creux-.24+r()*.48), c = Math.hypot(w,ny-y)*.56; d += `A${c.toFixed(1)} ${c.toFixed(1)} 0 0 1 ${(x+w).toFixed(1)} ${ny.toFixed(1)}`; x += w; y = ny; } return d+`V${h+40}Z`; }
+  function banc(l, h, graine, taille, creux = .5) { const r = suite(graine); let x = -taille*.6, y = h*creux, d = `M${x} ${h+40}V${y.toFixed(1)}`; while (x < l+taille) { const w = taille*(.55+r()*.75), ny = h*(creux-.24+r()*.48), c = Math.hypot(w,ny-y)*.56; d += `A${c.toFixed(1)} ${c.toFixed(1)} 0 0 1 ${(x+w).toFixed(1)} ${ny.toFixed(1)}`; x += w; y = ny; } return d+`V${h+110}Z`; }
   const svg = (l, h, c, cl = '') => `<svg class="${cl}" width="${l}" height="${h}" viewBox="0 0 ${l} ${h}" aria-hidden="true">${c}</svg>`;
   const feuille = (d, c) => `<path class="ombre" d="${d}" transform="translate(0 -7)"/><path class="${c}" d="${d}"/>`;
   // un petit nuage isolé, à deux épaisseurs
@@ -13,14 +13,16 @@ const DECOR = (() => {
   function dessine() {
     const l = innerWidth, h = innerHeight, m = Math.min(l,h), t = Math.max(90, m*.2);
     const rs = m*.125; let ray = ''; for (let i=0;i<16;i++) ray += `<path d="M-${(rs*.13).toFixed(1)} -${(rs*1.16).toFixed(1)}L0 -${(rs*(i%2?1.42:1.62)).toFixed(1)}L${(rs*.13).toFixed(1)} -${(rs*1.16).toFixed(1)}Z" transform="rotate(${i*22.5})"/>`;
-    const sx = l > h ? Math.min(l*.83, l/2+h*.56) : l*.15, sy = l > h ? h*.29 : h*.235, R = suite(7);
+    const sx = l > h ? Math.min(l*.83, l/2+h*.56) : l*.15, sy = l > h ? h*.29 : h*.275, R = suite(7);
     let fils = ''; const n = Math.round(l/88)+2; for (let i=0;i<n;i++) { const x = (i+.5)*l/n+(R()-.5)*30, y = h*(.05+R()*.3), r = m*(.014+R()*.016); fils += `<g class="fil" style="--i:${i}"><path class="corde" d="M${x} -20V${y-r}"/><path class="et" d="${etoile(x,y,r)}"/></g>`; }
     const lr = m*.13, lx = l > h ? l*.15 : l*.2, ly = l > h ? h*.26 : h*.17;
-    const loin = `<div class="derive d1">${svg(l,h,nuage(l*.04,h*.17,m/760)+nuage(l*.72,h*.09,m/900)+nuage(l*.86,h*.52,m/700)+nuage(l*.01,h*.55,m/640))}</div>`;
+    const loin = `<div class="derive d1">${svg(l,h,nuage(l > h ? l*.04 : l*.56,h*.17,m/760)+nuage(l*.72,l > h ? h*.09 : h*.68,m/900)+nuage(l*.86,h*.52,m/700)+nuage(l*.01,h*.57,m/640))}</div>`;
     const cote = rs*3.4; $('#ciel').innerHTML = `<i class="nuitee"></i><div class="jour" style="left:${sx-cote/2}px;top:${sy-cote/2}px"><svg class="rayons-s" width="${cote}" height="${cote}" viewBox="${-cote/2} ${-cote/2} ${cote} ${cote}">${ray}</svg></div>`+svg(l,h,`<g class="astre" transform="translate(${sx} ${sy})"><circle r="${rs}" class="s2"/><circle r="${rs*.82}" class="s1"/></g>`,'jour')+loin
       + svg(l,h,fils+`<path class="corde" d="M${lx} -20V${ly-lr}"/><g transform="translate(${lx} ${ly}) rotate(-18)"><path class="lune" d="M${lr*.35} -${lr*.94}A${lr} ${lr} 0 1 0 ${lr*.94} ${lr*.35}A${lr*.78} ${lr*.78} 0 0 1 ${lr*.35} -${lr*.94}Z"/><path class="l2" d="M-${lr*.52} ${lr*.02}q${lr*.13} ${lr*.13} ${lr*.26} 0M-${lr*.42} ${lr*.36}q${lr*.2} ${lr*.2} ${lr*.42} ${lr*.02}"/></g>`,'soiree')
       + `<div class="derive d2">${svg(l*1.12,h*.34,feuille(banc(l*1.12,h*.34,21,t*1.5,.42),'n3')+feuille(banc(l*1.12,h*.34,77,t*1.25,.68),'n2'),'bas')}</div>`;
     const hs = $('#sol').offsetHeight || h*.3; $('#sol').innerHTML = svg(l,hs,feuille(banc(l,hs*.6,5,t*1.1,.42),'n2')+`<g transform="translate(0 ${hs*.2})">${feuille(banc(l,hs*.6,63,t*.95,.4)+`M0 ${hs*.55}H${l}V${hs+20}H0Z`,'n1')}</g>`);
+    { const v = Math.round(h*.66), rideau = g => svg(l,v,feuille(banc(l,v,g,t*1.5,.2),'n2')+feuille(banc(l,v,g+9,t*1.3,.3),'n1')); $('#volet').innerHTML = `<div class="haut">${rideau(31)}</div><div class="bas">${rideau(12)}</div>`; }
+    { const c = ['#ee5f45','#2f8fa0','#fff7e6','#4fae8c'], q = suite(17); $('#cadeau .semis').innerHTML = [...Array(16)].map((_,i) => { const x = [3,79,17,92][i%4]+q()*5; return `<svg viewBox="-12 -12 24 24" style="left:${(l > h ? x : [6,62,30,84][i%4]+q()*8).toFixed(1)}%;--d:${(-i*15/16).toFixed(1)}s;--t:15s;width:${(m*(.06+q()*.05)).toFixed(0)}px;color:${c[i%4]}"><path d="${etoile(0,0,11)}"/></svg>`; }).join(''); }
     document.querySelectorAll('.nuage-socle').forEach(e => e.innerHTML = `<svg viewBox="0 0 160 84" aria-hidden="true">${nuage(0,0,1)}</svg>`);
   }
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { dessine(); if (dernier) logo(...dernier); }, 120); });
