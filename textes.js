@@ -15,7 +15,7 @@ const PAYS = [
     faits:["Le bébé kangourou grandit dans la poche de sa maman.","L'Opéra de Sydney ressemble à un bateau avec des voiles blanches.","À côté de l'Australie, il y a la plus grande barrière de corail du monde."] },
   { id:'EG', nom:"l'Égypte", en:'en Égypte', court:'ÉGYPTE', ami:'Sami le dromadaire', animal:'dromadaire', region:'Afrique',
     lon:29.8, lat:26.6, aLon:28, aLat:25.2, mLon:30.4, mLat:28.4, arbre:'palmier', ton:0.92,
-    ind1:"C'est en Afrique.", ind2:"C'est tout en haut de l'Afrique, à droite. Elle a presque la forme d'un carré.",
+    ind1:"C'est en Afrique.", ind2:"C'est tout en haut de l'Afrique, à droite. Ce pays a presque la forme d'un carré.",
     faits:["Les pyramides sont les tombeaux des pharaons. Elles ont plus de quatre mille ans !","Un très long fleuve traverse le désert. Il s'appelle le Nil.","Moi, le dromadaire, j'ai une bosse. Le chameau, lui, en a deux !"] },
   { id:'BR', nom:'le Brésil', en:'au Brésil', court:'BRÉSIL', ami:'Paco le toucan', animal:'toucan', region:'Amérique du Sud',
     lon:-53, lat:-10, aLon:-55, aLat:-10, mLon:-44.5, mLat:-19, arbre:'palmier', ton:1.15,
@@ -28,7 +28,7 @@ const PAYS = [
   { id:'US', nom:'les États-Unis', en:'aux États-Unis', court:'ÉTATS-UNIS', ami:'Buck le bison', animal:'bison', region:'Amérique du Nord',
     lon:-99, lat:39.5, aLon:-103, aLat:39, mLon:-78, mLat:41, arbre:'sapin', ton:0.86,
     ind1:"C'est en Amérique du Nord.", ind2:"C'est entre deux océans, juste en dessous du Canada.",
-    faits:["Les fusées qui sont allées sur la Lune ont décollé des États-Unis.","La statue de la Liberté est un cadeau de la France.","Le bison est le plus gros animal terrestre d'Amérique."] },
+    faits:["Les astronautes qui ont marché sur la Lune sont partis des États-Unis.","La statue de la Liberté est un cadeau de la France.","Le bison est le plus gros animal terrestre d'Amérique."] },
   { id:'IT', nom:"l'Italie", en:'en Italie', court:'ITALIE', ami:'Luigi le loup', animal:'loup', region:'Europe',
     lon:12.6, lat:42.8, aLon:14.6, aLat:41.2, mLon:11.4, mLat:43.8, arbre:'rond', ton:0.94,
     ind1:"C'est en Europe, tout près de la France.", ind2:"C'est un pays qui a la forme d'une botte.",
@@ -39,8 +39,8 @@ const PAYS = [
     faits:["Quand il neige, je prends un bain dans l'eau chaude !","Le mont Fuji est un volcan. C'est la plus haute montagne du Japon.","Le Japon est fait de milliers d'îles."] },
   { id:'KE', nom:'le Kenya', en:'au Kenya', court:'KENYA', ami:'Kito le lion', animal:'lion', region:'Afrique',
     lon:37.8, lat:0.6, aLon:36.6, aLat:-0.6, mLon:38.6, mLat:1.8, arbre:'acacia', ton:0.9,
-    ind1:"C'est en Afrique.", ind2:"C'est à droite de l'Afrique, au milieu, au bord de l'océan Indien.",
-    faits:["Au Kenya, il y a la savane, avec des lions, des girafes et des éléphants.","Chez les lions, ce sont surtout les lionnes qui chassent.","Le mont Kenya est si haut qu'il y a de la glace au sommet, même en Afrique !"] },
+    ind1:"C'est en Afrique.", ind2:"C'est en Afrique, du côté droit, au milieu, au bord de l'océan Indien.",
+    faits:["Au Kenya, il y a la savane, avec des lions, des girafes et des éléphants.","Chez les lions, ce sont surtout les lionnes qui chassent.","Le mont Kenya est si haut qu'il peut neiger au sommet !"] },
   { id:'IN', nom:"l'Inde", en:'en Inde', court:'INDE', ami:'Tara la tigresse', animal:'tigre', region:'Asie',
     lon:79, lat:22, aLon:77.6, aLat:19, mLon:78.6, mLat:26.4, arbre:'palmier', ton:1.05,
     ind1:"C'est en Asie.", ind2:"C'est un pays pointu vers le bas, qui descend dans l'océan Indien.",
@@ -102,13 +102,13 @@ const EN = {
     CN:{ nom:'China', en:'in China', court:'CHINA', ami:'Bao the panda', region:'Asia', ind1:"It's in Asia.", ind2:"It's a very big country, just below Mongolia and Russia.",
       faits:["I am a panda, and I eat bamboo almost all day long.","The Great Wall of China is thousands of kilometres long.","Fireworks were invented in China."] },
     US:{ nom:'the United States', en:'in the United States', court:'UNITED STATES', ami:'Buck the bison', region:'North America', ind1:"It's in North America.", ind2:"It's between two oceans, just below Canada.",
-      faits:["The rockets that went to the Moon took off from the United States.","The Statue of Liberty was a present from France.","The bison is the biggest land animal in America."] },
+      faits:["The astronauts who walked on the Moon took off from the United States.","The Statue of Liberty was a present from France.","The bison is the biggest land animal in America."] },
     IT:{ nom:'Italy', en:'in Italy', court:'ITALY', ami:'Luigi the wolf', region:'Europe', ind1:"It's in Europe, very close to France.", ind2:"It's a country shaped like a boot.",
       faits:["Italy is shaped like a boot. Look closely!","The Tower of Pisa leans over, but it does not fall.","Pizza comes from Italy. Yummy!"] },
     JP:{ nom:'Japan', en:'in Japan', court:'JAPAN', ami:'Yuki the snow monkey', region:'Asia', ind1:"It's in Asia, right at the edge.", ind2:"It's a group of islands, to the right of China.",
       faits:["When it snows, I take a bath in hot water!","Mount Fuji is a volcano. It is the highest mountain in Japan.","Japan is made of thousands of islands."] },
     KE:{ nom:'Kenya', en:'in Kenya', court:'KENYA', ami:'Kito the lion', region:'Africa', ind1:"It's in Africa.", ind2:"It's on the right of Africa, in the middle, next to the Indian Ocean.",
-      faits:["In Kenya there is the savannah, with lions, giraffes and elephants.","In a lion family, it is mostly the lionesses who hunt.","Mount Kenya is so high that there is ice at the top, even in Africa!"] },
+      faits:["In Kenya there is the savannah, with lions, giraffes and elephants.","In a lion family, it is mostly the lionesses who hunt.","Mount Kenya is so high that it can snow at the top!"] },
     IN:{ nom:'India', en:'in India', court:'INDIA', ami:'Tara the tiger', region:'Asia', ind1:"It's in Asia.", ind2:"It's a country with a point at the bottom, reaching into the Indian Ocean.",
       faits:["Every tiger has different stripes. Nobody has the same ones as me!","The Taj Mahal is a huge tomb made of white marble.","India is the country with the most people in the world."] },
     CA:{ nom:'Canada', en:'in Canada', court:'CANADA', ami:'Basil the beaver', region:'North America', ind1:"It's in North America.", ind2:"It's right at the top, near the North Pole, above the United States.",
@@ -151,13 +151,13 @@ function phrases(l) {
     if (q.leger) {
       const pl = q.genre === 'p';
       o[s+'appel'] = o[s+'bonjour'] = l === 'en' ? `Where ${pl?'are':'is'} ${p.nom}?` : `Où ${pl?'sont':'est'} ${p.nom} ?`;
-      o[s+'puzzle'] = l === 'en' ? `Oh! ${maj(p.nom)} flew away!` : pl ? `Oh ! ${maj(p.nom)} se sont envolées !` : `Oh ! ${maj(p.nom)} s'est envolé${q.genre==='f'?'e':''} !`;
+      o[s+'puzzle'] = l === 'en' ? `Oh! ${maj(p.nom)} flew away!` : pl ? `Oh ! ${maj(p.nom)} se sont ${q.id==='PH'?'envolées':'envolés'} !` : `Oh ! ${maj(p.nom)} s'est envolé${q.genre==='f'?'e':''} !`;
       o[s+'ind2'] = p.ind2; p.faits.forEach((f, i) => o[s+'fait'+i] = f); continue;
     }
     o[s+'nom'] = maj(p.nom) + (l === 'en' ? '!' : ' !');
     if (l === 'en') {
       o[s+'bonjour'] = `Hello! I am ${p.ami}. I live ${p.en}. Do you know where it is?`;
-      o[s+'appel'] = `Hi! It's ${p.ami}. Do you remember? I live ${p.en}. Where ${us?'are':'is'} ${p.nom}?`;
+      o[s+'appel'] = `Hi! It's ${p.ami}. Do you remember? I live ${p.en}. Where is ${p.nom}?`;
       o[s+'puzzle'] = `Oh! ${maj(p.nom)} flew away!`;
       o[s+'arrive'] = `Welcome to ${p.nom}!`;
     } else {

@@ -1,7 +1,7 @@
 // Voix enregistrées, musique et bruitages (tout est fabriqué par le navigateur, sauf la voix).
 const SON = (() => {
-  let ctx, sortie, bus, voix, noise, muet = false, langue = 'fr', enCours = null, tour = 0;
-  const api = { surPhrase: null, fini: 0, get parle() { return !!enCours; } };
+  let ctx, sortie, bus, voix, noise, muet = false, langue = 'fr', enCours = null, tour = 0, occupe = false;
+  const api = { surPhrase: null, fini: 0, get parle() { return occupe; } };
   function init() {
     if (ctx) { ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); ctx.resume();
@@ -21,21 +21,21 @@ const SON = (() => {
     const s = atob(b), u = new Uint8Array(s.length); for (let i=0;i<s.length;i++) u[i] = s.charCodeAt(i);
     const a = await ctx.decodeAudioData(u.buffer).catch(() => null); if (cache.size > 60) cache.delete(cache.keys().next().value); cache.set(id,a); return a;
   }
-  function tais() { tour++; if (enCours) { const e = enCours; enCours = null; try { e.src?.stop(); } catch {} clearTimeout(e.min); e.fin(); } volume(); }
+  function tais() { tour++; occupe = false; if (enCours) { const e = enCours; enCours = null; try { e.src?.stop(); } catch {} clearTimeout(e.min); e.fin(); } volume(); }
   // Dit une ou plusieurs phrases à la suite. Une nouvelle demande coupe la précédente.
   async function dire(cles, ton = 1) {
-    tais(); const moi = tour; cles = [].concat(cles);
+    tais(); const moi = tour; occupe = true; cles = [].concat(cles);
     for (const c of cles) {
       const [k, t] = Array.isArray(c) ? c : [c, ton]; if (moi !== tour) return false;
       const b = await tampon(k); if (moi !== tour) return false; api.surPhrase?.(k, texte(k));
       await new Promise(fin => {
-        const e = enCours = { fin }; volume(); const bout = () => { if (enCours === e) enCours = null; fin(); };
+        const e = enCours = { fin }; volume(); const bout = () => { if (enCours === e) enCours = null; try { e.src?.stop(); } catch {} fin(); };
         if (b && ctx.state === 'running') { const s = e.src = ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = t; s.connect(voix); s.onended = bout; s.start(); e.min = setTimeout(bout, b.duration/t*1000+600); }
         else e.min = setTimeout(bout, 500 + texte(k).length*55);
       });
       if (moi === tour) await new Promise(r => setTimeout(r, 110));
     }
-    if (moi === tour) { api.fini = performance.now(); volume(); } return moi === tour;
+    if (moi === tour) { occupe = false; api.fini = performance.now(); volume(); } return moi === tour;
   }
 
   // ---------- Musique : petite marimba qui ne se répète jamais ----------
@@ -77,7 +77,7 @@ const SON = (() => {
   let mot; function moteur(nom) { if (mot) { const m = mot; mot = null; m.g.gain.setTargetAtTime(0,ctx.currentTime,.18); setTimeout(() => m.l.forEach(o => { try { o.stop(); } catch {} }), 1200); }
     if (!nom || !ctx || ctx.state!=='running') return; const g = ctx.createGain(); g.gain.value = 0; g.connect(sortie); const l = [], t = ctx.currentTime;
     if (nom==='avion') { const f = ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=420; f.connect(g); [82,83.5,164].forEach((h,i) => { const o = ctx.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(h*.75,t); o.frequency.linearRampToValueAtTime(h*1.15,t+1.4); const a = ctx.createGain(); a.gain.value = i===2?.25:.5; o.connect(a).connect(f); o.start(); l.push(o); }); g.gain.linearRampToValueAtTime(.085,t+.5); }
-    else { const s = ctx.createBufferSource(); s.buffer = noise; s.loop = true; const f = ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value = nom==='fusee'?650:520; s.connect(f); if (nom==='ptero') { const a = ctx.createGain(), o = ctx.createOscillator(), k = ctx.createGain(); a.gain.value=.5; k.gain.value=.5; o.frequency.value=1.12; o.connect(k).connect(a.gain); f.connect(a).connect(g); o.start(); l.push(o); glisse(900,520,.4,.08,'sawtooth'); } else f.connect(g); s.start(); l.push(s); g.gain.linearRampToValueAtTime(nom==='fusee'?.42:.3,t+.35); }
+    else { const s = ctx.createBufferSource(); s.buffer = noise; s.loop = true; const f = ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value = nom==='fusee'?650:520; s.connect(f); if (nom!=='fusee' && nom!=='soucoupe') { const a = ctx.createGain(), o = ctx.createOscillator(), k = ctx.createGain(); a.gain.value=.5; k.gain.value=.5; o.frequency.value=nom==='helico'?13:1.12; o.connect(k).connect(a.gain); f.connect(a).connect(g); o.start(); l.push(o); if (nom!=='helico') glisse(nom==='dragon'?420:900,nom==='dragon'?160:520,.4,.08,'sawtooth'); } else f.connect(g); s.start(); l.push(s); g.gain.linearRampToValueAtTime(nom==='fusee'?.42:.3,t+.35); }
     mot = { g, l }; }
   return Object.assign(api, { init, dire, tais, texte, fx, moteur, mode: m => { mode = m; }, langue: l => { tais(); langue = l; cache.clear(); }, musique: on => { muet = !on; volume(); }, get muet() { return muet; } });
 })();

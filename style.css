@@ -35,8 +35,8 @@ svg{display:block;fill:currentColor}svg .t{fill:none;stroke:currentColor;stroke-
 #jouer svg{transform:translateX(4%)}
 .rangee{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 .moyen{display:flex;align-items:center;gap:10px;height:76px;padding:0 24px 0 12px;border-radius:26px;font-size:23px;font-weight:800}.moyen img,.moyen svg{width:56px;height:56px;object-fit:contain}
-#langues{display:flex;gap:4px;background:#0b2f7a4d;border-radius:18px;padding:5px}#langues button{min-height:44px;padding:0 18px;border-radius:14px;color:#fff;font-size:17px}#langues .oui{background:var(--blanc);color:var(--nuit)}
-#b-parents{position:absolute;right:16px;bottom:18px;min-height:44px;padding:0 16px;border-radius:14px;background:#0b2f7a4d;color:#fff;font-size:15px;overflow:hidden}
+#langues{display:flex;gap:4px;background:#0b2f7ac0;border-radius:18px;padding:5px}#langues button{min-height:44px;padding:0 18px;border-radius:14px;color:#fff;font-size:17px}#langues .oui{background:var(--blanc);color:var(--nuit)}
+#b-parents{position:absolute;right:16px;bottom:18px;min-height:44px;padding:0 16px;border-radius:14px;background:#0b2f7ac0;color:#fff;font-size:15px;overflow:hidden}
 #b-parents i{position:absolute;inset:0;background:var(--rouge);transform:scaleX(0);transform-origin:left}#b-parents.tenu i{transform:none;transition:transform 1.5s linear}#b-parents span{position:relative}
 #vehicules{display:flex;gap:14px;position:absolute;left:24px;top:50%;transform:translateY(-50%);flex-direction:column}
 #vehicules button{width:112px;height:112px;border-radius:30px;background:#ffffff40;padding:8px;transition:.2s}#vehicules button.oui{background:var(--blanc);box-shadow:0 7px 0 #c9d3ea,0 0 0 5px var(--soleil)}#vehicules img{width:100%;height:100%;object-fit:contain;display:block}
@@ -90,3 +90,18 @@ svg{display:block;fill:currentColor}svg .t{fill:none;stroke:currentColor;stroke-
 @media(prefers-reduced-motion:reduce){.gros,#logo b i,.rayons,#objet img{animation:none}}
 
 @media(max-width:760px){#trajet i{width:21px;height:21px}#trajet i img{width:20px;height:20px}#trajet svg{width:16px}#ampoule{width:62px;height:62px;bottom:auto;top:78px;right:10px}#ampoule svg{width:36px}}
+
+/* choix du pays et jeu des drapeaux */
+#choix{background:#132a6b59;display:grid;place-items:center;padding:80px 16px min(30vh,230px);z-index:1}#choix[hidden]{display:none}#choix>div{align-items:center;display:flex;gap:clamp(12px,3vw,34px);justify-content:center;flex-wrap:wrap}
+#choix button{background:var(--blanc);border-radius:36px;padding:14px;box-shadow:0 10px 0 #c9d3ea,0 20px 34px #0b1f5566;display:grid;place-items:center;transition:transform .15s;animation:pop .5s cubic-bezier(.3,1.6,.5,1) calc(var(--i)*.12s) both}#choix button:hover{transform:translateY(-6px)}#choix button:active{transform:scale(.95)}
+#choix .pays{width:min(36vh,38vw,300px);height:min(36vh,38vw,300px)}#choix .pays img{width:100%;height:100%;object-fit:contain;min-height:0}
+#choix .drap{width:min(26vw,42vh,300px)}#hud{z-index:2}#ami>img{max-height:26vh}#choix .drap img{width:100%;display:block;border-radius:22px;box-shadow:0 0 0 2px #1b2a5a22}#choix .faux{animation:secoue .45s;opacity:.35;pointer-events:none}#choix .juste{box-shadow:0 0 0 9px var(--soleil),0 20px 34px #0b1f5566}
+#vehicules{display:grid;grid-auto-rows:auto;justify-items:center}#vehicules.deux{grid-template-columns:1fr 1fr}#vehicules.deux button,#vehicules.deux div{width:88px;height:88px}#vehicules div{position:relative;width:112px;height:112px;padding:8px;border-radius:30px;background:#0b2f7a40}#vehicules div img{filter:brightness(0);opacity:.35}#vehicules div b{position:absolute;left:0;right:0;bottom:5px;text-align:center;color:#fff;font-size:17px;font-weight:800;text-shadow:0 1px 4px #0b1f55}
+button:focus-visible{outline:5px solid #ffc62f;outline-offset:3px}
+@media(max-width:760px){#trajet{gap:3px}#trajet i{width:18px;height:18px}#trajet i img{width:17px;height:17px}#vehicules,#vehicules.deux{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#vehicules button,#vehicules div,#vehicules.deux button,#vehicules.deux div{width:58px;height:58px;padding:4px;border-radius:18px}#vehicules div b{font-size:12px;bottom:1px}#choix>div{gap:10px}#choix{padding-left:8px;padding-right:8px}#choix button{padding:7px;border-radius:22px}#choix .drap{width:calc(33vw - 16px)}#choix .drap img{border-radius:15px}}
+@media(max-height:480px){#choix{padding-top:72px;padding-bottom:96px}#choix button{padding:8px;border-radius:22px}#choix .pays{width:min(44vh,38vw);height:min(44vh,38vw)}}
+@media(prefers-reduced-motion:reduce){.rayons,#logo b i,#objet img,#ami.parle>img{animation:none!important}}
+#choix .dit,#choix .indice{animation:appel .7s ease-in-out 2!important}@keyframes appel{50%{transform:scale(1.1);box-shadow:0 0 0 9px var(--soleil)}}
+#maison.sur{background:var(--soleil);transform:scale(1.25);transform-origin:0 0;animation:hesite .5s 3}@keyframes hesite{25%{rotate:-7deg}75%{rotate:7deg}}
+#objet.tape,#objet.secoue{cursor:pointer}
+@media(max-width:760px) and (orientation:portrait){#trajet{top:66px;left:50%;transform:translateX(-50%);gap:4px}#trajet i{width:30px;height:30px}#trajet i img{width:28px;height:28px}#ampoule{top:118px}#titre{top:max(13vh,118px)}#choix{padding-top:120px}}
