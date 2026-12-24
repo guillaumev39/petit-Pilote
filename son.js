@@ -70,6 +70,7 @@ const SON = (() => {
     clac() { const t = ctx.currentTime; souffle(t,.07,2400,900,.5,.8); glisse(190,70,.16,.35); [84,91].forEach((n,i) => note(hz(n),t+.08+i*.07,.5,.1,'sine',S())); },
     plouf() { const t = ctx.currentTime; souffle(t,.45,1500,260,.4,.9); glisse(520,130,.16,.16); glisse(240,620,.13,.09,'sine',.14); },
     magie() { for (let i=0;i<14;i++) note(hz(72+[0,2,4,7,9][i%5]+12*Math.floor(i/5)),ctx.currentTime+i*.07,.6,.045,'sine',S()); },
+    tampon() { const t = ctx.currentTime; glisse(170,58,.15,.42); souffle(t,.08,900,240,.55,.8); [79,84].forEach((n,i) => note(hz(n),t+.1+i*.07,.4,.06,'sine',S())); },
     toc() { souffle(ctx.currentTime,.06,1800,700,.45,1.2); glisse(260,120,.08,.22,'triangle'); },
     crac() { const t = ctx.currentTime; [0,.05,.12,.17].forEach(d => souffle(t+d,.06,3200,1200,.5,.7)); FX.magie(); },
   };

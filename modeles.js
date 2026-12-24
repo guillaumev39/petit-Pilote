@@ -1,7 +1,7 @@
 // Tous les modèles 3D du jeu, construits à partir de formes simples (aucun fichier 3D externe).
 // Repère : pieds à y = 0, regard vers +z, hauteur d'environ 1.
 const MODELES = (() => {
-  const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0 });
+  const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0 });
   const V = (a) => new THREE.Vector3(...a);
   class B {
     constructor() { this.l = []; }

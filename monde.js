@@ -1,9 +1,9 @@
 // La planète : terres en relief, océan animé, ciel, caméra, véhicule, effets.
 const MONDE = (() => {
   const R = 10, H = .15, rad = Math.PI/180, V3 = THREE.Vector3, C = c => new THREE.Color(c);
-  const TEINTE = { EU:'#9a72e8', AF:'#ffa62b', AZ:'#ff6f91', AN:'#4fbf67', AS:'#a6d63a', OC:'#ff7043', AT:'#ffffff' };
-  const VIF = { FR:'#7c5cf0', IT:'#c06bea', EG:'#ffbe2e', KE:'#ff8a2b', MG:'#f2603c', IN:'#ff9466', CN:'#ff5d73', JP:'#ff7fc0', US:'#3fb873', CA:'#7ccf4f', BR:'#8fd635', AU:'#ff8145', SG:'#f23b57' };
-  const CREME = C('#f6ecd9');
+  const TEINTE = { EU:'#a58ac9', AF:'#f2b04a', AZ:'#ef8f86', AN:'#6dba93', AS:'#c0bf74', OC:'#ea8a5c', AT:'#ffffff' };
+  const VIF = { FR:'#5988ba', IT:'#529e83', EG:'#e8b13d', KE:'#df7a4b', MG:'#de5d45', IN:'#e2983e', CN:'#de5d45', JP:'#e5878f', US:'#5988ba', CA:'#df6b54', BR:'#5b9a7c', AU:'#e08e4a', SG:'#de4f45' };
+  const CREME = C('#fbf0d8');
   const hasard = (g => () => (g = (g*16807) % 2147483647) / 2147483647)(4242);
   const borne = (x,a,b) => Math.min(b, Math.max(a, x)), lisse = t => t*t*(3-2*t), rebond = t => { const c = 1.9; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); };
 
@@ -15,7 +15,7 @@ const MONDE = (() => {
 
   // ---------- Géométrie des pays ----------
   const PAS = 5*rad;
-  function geoPays(liste, { haut = R+H, bas = R-.05, mur = '#e9cfa3' } = {}) {
+  function geoPays(liste, { haut = R+H, bas = R-.05, mur = '#fff3d9' } = {}) {
     const P = [], N = [], K = [], cm = C(mur), u = new V3(), w = new V3(), k = new THREE.Color();
     const som = (p, teinte) => { dir(p[0],p[1],u); P.push(u.x*haut,u.y*haut,u.z*haut); N.push(u.x,u.y,u.z); teinte(p[0],p[1],k); K.push(k.r,k.g,k.b); };
     const long = (a,b) => dir(a[0],a[1],u).angleTo(dir(b[0],b[1],w)) > PAS, mil = (a,b) => [(a[0]+b[0])/2,(a[1]+b[1])/2];
@@ -49,19 +49,19 @@ const MONDE = (() => {
   const BRUIT = `
     float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
     float br(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
-  const matTerre = () => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 }); m.onBeforeCompile = s => {
+  const matTerre = () => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, envMapIntensity: .8 }); m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;'+BRUIT).replace('#include <color_fragment>','#include <color_fragment>\nfloat nz=br(vQ*2.2)*.6+br(vQ*7.)*.4;diffuseColor.rgb*=.93+.14*nz;'); }; return m; };
-  const matPiece = (centre, rayon) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -4 }); m.u = { uP:{value:1}, uC:{value:centre}, uR:{value:rayon}, uCr:{value:CREME} };
+  const matPiece = (centre, rayon) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -4 }); m.u = { uP:{value:1}, uC:{value:centre}, uR:{value:rayon}, uCr:{value:CREME} };
     m.onBeforeCompile = s => { Object.assign(s.uniforms, m.u);
       s.vertexShader = s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=position;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;uniform float uP,uR;uniform vec3 uC,uCr;'+BRUIT)
         .replace('#include <color_fragment>','#include <color_fragment>\nfloat nz=br(vQ*2.2)*.6+br(vQ*7.)*.4;float dd=acos(clamp(dot(normalize(vQ),uC),-1.,1.))/uR+nz*.25;float pp=1.-smoothstep(uP*1.6-.12,uP*1.6,dd);float bord=smoothstep(uP*1.6-.2,uP*1.6-.05,dd)*pp*step(uP,.995);diffuseColor.rgb=mix(uCr,diffuseColor.rgb*(.92+.18*nz),pp)+bord*vec3(.6,.5,.2);'); }; return m; };
 
   // ---------- Scène ----------
-  let rend, scene, cam, soleil, hemi, ciel, etoiles, nuages, eau, veh, vehNom, halo, puffs, conf, fleche, rayon, astres, lignes;
+  let contour, rend, scene, cam, soleil, hemi, ciel, etoiles, nuages, eau, veh, vehNom, halo, puffs, conf, fleche, rayon, astres, lignes;
   const cont = {}, pays = {}, tweens = new Set(), clicables = [];
-  const vue = { lon: 10, lat: 18, d: 40, k: 0, t: 0, a: .55, tremble: 0 }, inert = { x: 0, y: 0 };
+  const vue = { lon: 10, lat: 18, d: 40, k: 0, t: 0, a: .55, o: 0, tremble: 0 }, inert = { x: 0, y: 0 };
   const T = { t: 0, heure: 0, nuit: 0 };
   const api = { surClic: null, surLacher: null, dernierGeste: 0, suis: null, libre: true, pays, vue, tourne: 0, orbite: false };
   let dBase = 40;
@@ -71,7 +71,7 @@ const MONDE = (() => {
   function creerTerres() {
     const parCont = {}, tmp = new THREE.Color();
     for (const [id, , k, polys] of CARTE) {
-      const v = (hasard()-.5)*.09, t = CREME.clone().lerp(C(TEINTE[k]), k==='AT' ? .9 : .3).offsetHSL(0,0,v), tAz = CREME.clone().lerp(C(TEINTE.AZ), .3).offsetHSL(0,0,v);
+      const v = (hasard()-.5)*.045, t = CREME.clone().lerp(C(TEINTE[k]), k==='AT' ? .9 : .2).offsetHSL(0,0,v), tAz = CREME.clone().lerp(C(TEINTE.AZ), .2).offsetHSL(0,0,v);
       const teinte = id === 'RU' ? (lo,la,o) => o.copy(t).lerp(tAz, lo < 0 ? 1 : borne((lo-52)/16,0,1)) : (lo,la,o) => o.copy(t);
       (parCont[k] = parCont[k] || []).push({ polys, teinte });
     }
@@ -79,57 +79,59 @@ const MONDE = (() => {
     // frontières
     const L = [], u = new V3(), h = R+H+.012; const seg = (a,b,n=0) => { const p = dir(a[0],a[1]), q = dir(b[0],b[1]); if (n<8&&p.angleTo(q)>PAS) { const m=[(a[0]+b[0])/2,(a[1]+b[1])/2]; seg(a,m,n+1); seg(m,b,n+1); return; } L.push(p.x*h,p.y*h,p.z*h,q.x*h,q.y*h,q.z*h); };
     for (const [, , k, polys] of CARTE) if (k!=='AT') for (const p of polys) for (const r of p) for (let i=0;i<r.length;i+=2) { const j=(i+2)%r.length; if (Math.abs(r[i])>179.8&&Math.abs(r[j])>179.8) continue; seg([r[i],r[i+1]],[r[j],r[j+1]]); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L,3)); lignes = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color:'#b89a78', transparent:true, opacity:.55 })); scene.add(lignes);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L,3)); lignes = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color:'#c4a877', transparent:true, opacity:.6 })); scene.add(lignes);
   }
 
   function creerEau() {
     const tex = new THREE.TextureLoader().load(COTE); tex.wrapS = THREE.RepeatWrapping; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
-    const m = new THREE.MeshStandardMaterial({ roughness: .5, metalness: 0, envMapIntensity: .22 }); eau = { uT:{value:0}, uCote:{value:tex} };
+    const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: .55 }); eau = { uT:{value:0}, uCote:{value:tex}, m0:{value:C('#2b8496')}, m1:{value:C('#46a3ac')}, m2:{value:C('#6db3b1')}, m3:{value:C('#9fcdc0')} };
     m.onBeforeCompile = s => { Object.assign(s.uniforms, eau);
       s.vertexShader = s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=position;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;uniform float uT;uniform sampler2D uCote;'+BRUIT)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;uniform float uT;uniform vec3 m0,m1,m2,m3;uniform sampler2D uCote;'+BRUIT)
         .replace('#include <color_fragment>',`vec3 q=normalize(vQ);vec2 uw=vec2(atan(-q.z,q.x)/6.2831853+.5,asin(clamp(q.y,-1.,1.))/3.1415926+.5);
           float co=texture2D(uCote,uw).r;float n1=br(q*9.+vec3(0,uT*.08,0)),n2=br(q*34.+vec3(uT*.25,0,uT*.15));
-          vec3 prof=vec3(.012,.115,.40),moy=vec3(.02,.27,.66),clair=vec3(.10,.66,.80);
-          vec3 e=mix(prof,moy,smoothstep(.0,.42,co+n1*.22));e=mix(e,clair,smoothstep(.45,.93,co+n1*.07));
-          float an=smoothstep(.80,.97,sin(co*42.-uT*1.1+n1*5.))*smoothstep(.62,.9,co)*(.35+.65*n2);
-          float ec=smoothstep(.962,.985,co+n2*.022);
-          float cr=smoothstep(.80,.92,br(q*vec3(26.,60.,26.)+vec3(uT*.35,0,0)))*(1.-smoothstep(.3,.7,co));
-          e+=an*.30+cr*.10;e=mix(e,vec3(.93,.99,1.),ec*.85);diffuseColor.rgb=e;`)
-        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\nfloat a1=br(normalize(vQ)*46.+vec3(uT*.5)),a2=br(normalize(vQ)*46.+vec3(9.+uT*.4,3.,1.));normal=normalize(normal+vec3(a1-.5,a2-.5,0.)*.16);`); };
+          float kk=co+(n1-.5)*.12+sin(uT*.35)*.006,aa=.006;
+          vec3 e=m0;
+          e*=1.-.17*smoothstep(.27,.34,kk);e=mix(e,m1,smoothstep(.34-aa,.34+aa,kk));
+          e*=1.-.13*smoothstep(.60,.66,kk);e=mix(e,m2,smoothstep(.66-aa,.66+aa,kk));
+          e*=1.-.10*smoothstep(.83,.875,kk);e=mix(e,m3,smoothstep(.875-aa,.875+aa,kk));
+          e*=.965+.07*br(q*120.);diffuseColor.rgb=e;`)
+        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\nfloat a1=br(normalize(vQ)*46.+vec3(uT*.5)),a2=br(normalize(vQ)*46.+vec3(9.+uT*.4,3.,1.));normal=normalize(normal+vec3(a1-.5,a2-.5,0.)*.03);`); };
     const o = new THREE.Mesh(new THREE.SphereGeometry(R, 128, 88), m); o.receiveShadow = true; scene.add(o);
     halo = new THREE.Mesh(new THREE.SphereGeometry(R*1.17, 64, 48), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { c:{value:C('#cfeeff')} },
       vertexShader:'varying vec3 n,v;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
       fragmentShader:'varying vec3 n,v;uniform vec3 c;void main(){float f=pow(clamp(-dot(normalize(n),normalize(v))*1.85,0.,1.),2.2);gl_FragColor=vec4(c,f*.42);}' })); scene.add(halo);
     const lis = new THREE.Mesh(new THREE.SphereGeometry(R*1.022, 64, 48), new THREE.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ c:{value:C('#bfeaff')} },
       vertexShader:'varying vec3 n,v;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
-      fragmentShader:'varying vec3 n,v;uniform vec3 c;void main(){float f=pow(1.-clamp(dot(normalize(n),normalize(v)),0.,1.),3.2);gl_FragColor=vec4(c,f*.8);}' })); scene.add(lis); halo.userData.lis = lis;
+      fragmentShader:'varying vec3 n,v;uniform vec3 c;void main(){float f=pow(1.-clamp(dot(normalize(n),normalize(v)),0.,1.),3.2);gl_FragColor=vec4(c,f*.8);}' })); halo.visible = lis.visible = false; scene.add(lis); halo.userData.lis = lis;
+    // un liseré de papier autour de la planète, comme un autocollant
+    contour = new THREE.Mesh(new THREE.SphereGeometry(R*1.045, 96, 64), new THREE.MeshBasicMaterial({ color:'#fff7e6', side:THREE.BackSide, transparent:true, depthWrite:false, toneMapped:false })); contour.renderOrder = -5; scene.add(contour);
   }
 
-  const HEURES = [ [0,'#1d63c9','#9fe0ff','#fff4dd',2.5,.62], [.45,'#1a6fdc','#b8ecff','#fffaf0',2.6,.66], [.75,'#4a4fc4','#ffb27a','#ffd9a0',2.4,.55], [.9,'#33236e','#ff7f7a','#ffb488',1.9,.45], [1,'#0a0f35','#3a3a86','#b9c4ff',1.15,.32] ];
+  const HEURES = [ [0,'#7fc9d1','#fbeccb','#fff4e4',2.35,.8], [.45,'#8fd0d3','#fdf0d2','#fff8ea',2.45,.84], [.75,'#f0a98c','#fde0a8','#ffe2bd',2.35,.72], [.9,'#8d6a9f','#f5a184','#ffc3a0',2.1,.56], [1,'#18264a','#4a4b86','#c3caff',1.3,.4] ];
   function appliqueHeure(h) { T.heure = h; let i = 0; while (i < HEURES.length-2 && h > HEURES[i+1][0]) i++; const a = HEURES[i], b = HEURES[i+1], t = borne((h-a[0])/(b[0]-a[0]),0,1), m = j => C(a[j]).lerp(C(b[j]),t);
-    ciel.material.uniforms.a.value.copy(m(1)); ciel.material.uniforms.b.value.copy(m(2)); soleil.color.copy(m(3)); soleil.intensity = a[4]+(b[4]-a[4])*t; scene.environmentIntensity = a[5]+(b[5]-a[5])*t; T.nuit = borne((h-.7)/.3,0,1); halo.material.uniforms.c.value.copy(C('#cfeeff').lerp(C('#7f7bff'),T.nuit)); }
+    const st = document.documentElement.style; st.setProperty('--haut','#'+m(1).getHexString()); st.setProperty('--bas','#'+m(2).getHexString()); st.setProperty('--nuit',borne((h-.8)/.2,0,1).toFixed(3)); contour.material.color.copy(C('#fff7e6').lerp(C('#6a6cae'),borne((h-.8)/.2,0,1))); soleil.color.copy(m(3)); soleil.intensity = a[4]+(b[4]-a[4])*t; scene.environmentIntensity = a[5]+(b[5]-a[5])*t; T.nuit = borne((h-.7)/.3,0,1); halo.material.uniforms.c.value.copy(C('#cfeeff').lerp(C('#7f7bff'),T.nuit)); }
 
   function creerCiel() {
     ciel = new THREE.Mesh(new THREE.PlaneGeometry(2,2), new THREE.ShaderMaterial({ depthWrite:false, depthTest:false, uniforms:{ a:{value:C('#1d63c9')}, b:{value:C('#9fe0ff')} }, vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,1.,1.);}',
-      fragmentShader:'varying vec2 u;uniform vec3 a,b;void main(){float t=smoothstep(0.,1.,u.y);float r=1.-smoothstep(.15,.75,distance(u,vec2(.5,.42)));gl_FragColor=vec4(mix(b,a,t)+r*.10*(b+.2),1.);\n#include <colorspace_fragment>\n}' })); ciel.frustumCulled = false; ciel.renderOrder = -10; scene.add(ciel);
+      fragmentShader:'varying vec2 u;uniform vec3 a,b;void main(){float t=smoothstep(0.,1.,u.y);float r=1.-smoothstep(.15,.75,distance(u,vec2(.5,.42)));gl_FragColor=vec4(mix(b,a,t)+r*.10*(b+.2),1.);\n#include <colorspace_fragment>\n}' })); ciel.visible = false; ciel.frustumCulled = false; ciel.renderOrder = -10; scene.add(ciel);
     const n = 700, P = new Float32Array(n*3), S = new Float32Array(n); for (let i=0;i<n;i++) { const u = new V3().randomDirection().multiplyScalar(110); u.toArray(P,i*3); S[i] = Math.random(); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.setAttribute('s',new THREE.BufferAttribute(S,1));
     etoiles = new THREE.Points(g, new THREE.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ t:{value:0}, n:{value:0}, px:{value:1} }, vertexShader:'attribute float s;uniform float t,px;varying float v;void main(){v=.45+.55*sin(t*(1.+s*2.)+s*90.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=(1.5+s*s*4.5)*px;}',
       fragmentShader:'uniform float n;varying float v;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.,.97,.86,smoothstep(.5,.1,d)*v*(.22+.78*n));}' })); etoiles.renderOrder = -9; scene.add(etoiles);
     astres = new THREE.Group(); const lune = new MODELES.B().s('#e6d3a0',[0,0,0],3.2); for (const [x,y,z,r] of [[.4,.5,.76,.6],[-.5,.2,.84,.45],[.1,-.5,.86,.7],[-.1,.75,.65,.35],[.7,-.1,.7,.35]]) lune.s('#cdb882',[x*2.72,y*2.72,z*2.72],r); const L = lune.fin(); L.castShadow = false; L.position.set(-58,26,-30); L.lookAt(0,0,0);
     const sat = new MODELES.B().s('#ff9f7c',[0,0,0],2.6).t('#ffe0a3',[0,0,0],4,.32,[1.25,.3,0]).t('#ffc37a',[0,0,0],4.75,.2,[1.25,.3,0]).fin(); sat.castShadow = false; sat.position.set(40,-22,52);
-    const mars = new MODELES.B().s('#8fe3d0',[0,0,0],1.7).s('#6fcdb8',[.7,.5,1.2],.7).fin(); mars.castShadow=false; mars.position.set(20,38,-55); astres.add(L,sat,mars); scene.add(astres);
+    const mars = new MODELES.B().s('#8fe3d0',[0,0,0],1.7).s('#6fcdb8',[.7,.5,1.2],.7).fin(); mars.castShadow=false; mars.position.set(20,38,-55); astres.add(L,sat,mars);
   }
 
   function creerDecor() {
     const chaines = [[[74,36],[78,33],[82,30],[86,28.4],[90,28.2],[94,29]],[[-78,-3],[-77,-9],[-73,-14],[-69,-19],[-69,-25],[-70,-31],[-71,-37],[-72,-44]],[[-122,53],[-117,50],[-114,46],[-110,43],[-107,39.5],[-106,35]],[[6.7,45.4],[8.4,46.4],[10.6,46.8],[12.8,47]],[[59,56],[59,60],[60,64]],[[-6,31.5],[-2,33.5],[3,35.4]],[[38,8],[39,12]],[[8,61],[13,65],[18,68]],[[43,43],[46,42]],[[72,40],[78,42],[84,44]],[[90,50],[97,51]],[[146,-36.5],[150,-31]],[[29,-29.5]],[[-150,63],[-143,61]],[[168,-45],[171,-43.4]],[[138,-4.4],[142,-5.4]],[[128,63],[136,66],[146,65]],[[-100,24],[-98,19.6]],[[52,36]],[[-40,72],[-36,68],[-44,64],[-30,74]],[[0,-80],[60,-77],[120,-78],[-80,-79],[-130,-80]]];
     const pts = []; for (const c of chaines) { for (let i=0;i<c.length;i++) { pts.push(c[i]); if (c[i+1]) for (const t of [.33,.66]) pts.push([c[i][0]+(c[i+1][0]-c[i][0])*t+(hasard()-.5)*1.4, c[i][1]+(c[i+1][1]-c[i][1])*t+(hasard()-.5)*1.4]); } }
-    const g = new MODELES.B().k('#cdbfae',[0,.42,0],.62,1,null,6).k('#ffffff',[0,.735,0],.255,.40,null,6).geo(), m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.9, flatShading:true }), pts.length), o = new THREE.Object3D(), up = new V3();
+    const g = new MODELES.B().k('#d9c6a6',[0,.42,0],.62,1,null,6).k('#fffaf0',[0,.735,0],.255,.40,null,6).geo(), m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.9, flatShading:true }), pts.length), o = new THREE.Object3D(), up = new V3();
     pts.forEach(([lo,la],i) => { pose(o,lo,la,H-.02); o.rotateY(hasard()*6); const alpes = lo>5&&lo<14&&la>44&&la<48, s = (.24+hasard()*.22)*(alpes?.62:1); o.scale.set(s*1.1,s*(1+hasard()*.5),s*1.1); o.updateMatrix(); m.setMatrixAt(i,o.matrix); }); m.castShadow = m.receiveShadow = true; scene.add(m); api.monts = m;
     // nuages
-    const b = new MODELES.B(); [[0,0,0,.6],[.6,-.08,.05,.45],[-.62,-.06,0,.47],[.25,.2,.12,.42],[-.25,.16,-.15,.42],[1.02,-.16,0,.27],[-1.02,-.15,.05,.28]].forEach(([x,y,z,r]) => b.s('#ffffff',[x,y,z],[r,r*.72,r*.85]));
-    const n = 26; nuages = new THREE.InstancedMesh(b.geo(), new THREE.MeshStandardMaterial({ vertexColors:true, roughness:1, emissive:'#c9dcff', emissiveIntensity:.22 }), n); nuages.castShadow = true; nuages.frustumCulled = false;
+    const b = new MODELES.B(); [[0,0,0,.6],[.6,-.08,.05,.45],[-.62,-.06,0,.47],[.25,.2,.12,.42],[-.25,.16,-.15,.42],[1.02,-.16,0,.27],[-1.02,-.15,.05,.28]].forEach(([x,y,z,r]) => b.s('#ffffff',[x,y,z],[r,r*.36,r*.85]));
+    const n = 26; nuages = new THREE.InstancedMesh(b.geo(), new THREE.MeshStandardMaterial({ vertexColors:true, roughness:1, emissive:'#fff1d8', emissiveIntensity:.3 }), n); nuages.castShadow = true; nuages.frustumCulled = false;
     nuages.userData.l = [...Array(n)].map((_,i) => ({ lon: i*360/n*2.4 + hasard()*30, lat: (hasard()-.5)*118, s: .5+hasard()*.55, v: .5+hasard()*.7, m: 0, b: 0 })); nuages.userData.k = 1; scene.add(nuages);
   }
 
@@ -142,7 +144,7 @@ const MONDE = (() => {
     let m = tolerance, id = null; const co = Math.cos(lat*rad); for (const P of Object.values(pays)) for (const p of P.polys) for (let i=0;i<p[0].length;i+=2) { const d = Math.hypot((p[0][i]-lon)*co, p[0][i+1]-lat); if (d < m) { m = d; id = P.id; } } return id;
   }
 
-  const GAMME = ['#ff7d5c','#ffc23d','#6fcf6a','#3fc1b0','#4aa3f0','#8f7bf2','#e879c9','#f0935a','#b6d04a','#5b8def','#d96a7a','#c79be8'];
+  const GAMME = ['#df674f','#e8b13d','#5ba871','#529e83','#5988ba','#937ab7','#e5878f','#e08e4a','#a8ac5f','#7580bd'];
   function creerPays() {
     for (const I of PAYS) {
       if (I.leger) { // pays sans animal parlant : un symbole au milieu, et une couleur différente de celle des voisins
@@ -150,9 +152,9 @@ const MONDE = (() => {
         for (const c of GAMME) { let d = 9; for (const q of PAYS) if (VIF[q.id]) { const a = dir(q.lon,q.lat).angleTo(moi), x = C(c), y = C(VIF[q.id]); if (a < .6) d = Math.min(d, (Math.hypot(x.r-y.r,x.g-y.g,x.b-y.b)+.06)*(.2+a*3)); } if (d > m) { m = d; VIF[I.id] = c; } } }
       const [, , k, polys] = CARTE.find(c => c[0]===I.id), centre = dir(I.lon,I.lat), vif = C(VIF[I.id]);
       let ray = 0; const princ = polys.slice().sort((a,b)=>b[0].length-a[0].length).slice(0,3); for (let i=0;i<princ[0][0].length;i+=2) ray = Math.max(ray, dir(princ[0][0][i],princ[0][0][i+1]).angleTo(centre)); let rTot = ray; for (const p of polys) for (let i=0;i<p[0].length;i+=2) rTot = Math.max(rTot, dir(p[0][i],p[0][i+1]).angleTo(centre));
-      const geo = geoPays([{ polys, teinte: (a,b,o) => o.copy(vif) }], { haut: R+H+.035, bas: R-.02, mur: '#'+vif.clone().lerp(C('#fff3d6'),.45).getHexString() }), mat = matPiece(centre, rTot);
+      const geo = geoPays([{ polys, teinte: (a,b,o) => o.copy(vif) }], { haut: R+H+.035, bas: R-.02, mur: '#fff6e2' }), mat = matPiece(centre, rTot);
       const g = new THREE.Group(), mesh = new THREE.Mesh(geo, mat); mesh.castShadow = mesh.receiveShadow = true; mat.emissive = C('#ffd23c'); mat.emissiveIntensity = 0;
-      const taille = I.petit ? .36 : I.leger ? borne(ray*R*.44, .2, .85) : borne(ray*R*.42, .5, 1.05), deco = new THREE.Group(), trou = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color:'#17406f', transparent:true, opacity:.6 })); trou.visible = false; scene.add(trou);
+      const taille = I.petit ? .36 : I.leger ? borne(ray*R*.44, .2, .85) : borne(ray*R*.42, .5, 1.05), deco = new THREE.Group(), trou = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color:'#1f3350', transparent:true, opacity:.6 })); trou.visible = false; scene.add(trou);
       const ani = new THREE.Group(), am = MODELES.animal(I.leger ? I.id : I.animal); pose(ani, I.aLon, I.aLat, H+.03); ani.add(am); am.scale.setScalar(taille);
       const mon = new THREE.Group(), mm = I.leger ? new THREE.Object3D() : MODELES.monument(I.id); pose(mon, I.mLon, I.mLat, H+.02); mon.add(mm); mm.scale.setScalar(taille*.86);
       // arbres
@@ -165,7 +167,8 @@ const MONDE = (() => {
     }
   }
   // 0 : pas encore trouvé · 1 : en couleurs
-  function etat(P, n) { P.etat = n; P.mesh.visible = n>0; P.deco.visible = n>0; P.mat.u.uP.value = 1; P.mat.emissiveIntensity = 0; P.brille = false; P.g.quaternion.identity(); P.g.scale.setScalar(1); P.g.position.set(0,0,0); P.trou.visible = false; P.am.scale.setScalar(P.taille); P.mm.scale.setScalar(P.taille*.86); P.arb.scale.setScalar(1); }
+  function etat(P, n) { P.etat = n; P.mesh.visible = n>0; P.deco.visible = n>0; P.mat.u.uP.value = 1; P.mat.emissiveIntensity = 0; P.brille = false; P.ani.scale.setScalar(1); P.mon.scale.setScalar(1); P.g.quaternion.identity(); P.g.scale.setScalar(1); P.g.position.set(0,0,0); P.trou.visible = false; P.am.scale.setScalar(P.taille); P.mm.scale.setScalar(P.taille*.86); P.arb.scale.setScalar(1); }
+  function recule(id) { const P = pays[id]; for (const q of Object.values(pays)) if (q !== P && q.centre.angleTo(P.centre) < .9) { q.ani.scale.setScalar(.6); q.mon.scale.setScalar(.5); } }
   const cache = (P, oui) => { P.deco.visible = !oui && P.etat>0; }; // retire l'animal et le monument, sans toucher à la couleur
   function brille(P, oui) { P.brille = oui; if (oui && !P.etat) { P.mesh.visible = true; P.mat.u.uP.value = 0; } if (!oui) { P.mat.emissiveIntensity = 0; if (!P.etat) P.mesh.visible = false; } fleche.visible = oui; rayon.visible = oui; if (oui) { fleche.userData.P = P; pose(rayon, P.I.lon, P.I.lat, H+.09); rayon.userData.r = Math.max(.75, P.ray*R*.8); } }
   async function peint(P) { brille(P,false); P.mesh.visible = true; P.etat = 1; P.mat.u.uP.value = 0; P.deco.visible = true; P.am.scale.setScalar(.001); P.mm.scale.setScalar(.001); P.arb.scale.setScalar(.94);
@@ -173,18 +176,18 @@ const MONDE = (() => {
 
   // ---------- Caméra ----------
   const prox = (a,b) => a + ((b-a+540)%360+360)%360-180;
-  function va(o, ms = 1400) { const a = { ...vue }, b = { ...a, ...o }; b.lon = prox(a.lon, b.lon); inert.x = inert.y = 0; const c = Math.abs(b.lon-a.lon)+Math.abs(b.lat-a.lat) > 40 ? 4 : 0; return tw(ms, t => { for (const k of ['lon','lat','d','k','t','a']) vue[k] = a[k]+(b[k]-a[k])*t; vue.d += Math.sin(t*Math.PI)*c; }, t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2); }
-  const loin = (o = {}, ms) => va({ d: dBase, k: 0, t: 0, ...o }, ms);
-  function pres(P, ms = 1900) { const I = P.I, s = P.taille, por = cam.aspect < 1; return va({ lon: (I.aLon+I.mLon)/2, lat: (I.aLat+I.mLat)/2 - (por?0:.6)*s, k: 1, t: 1.0, d: (por ? 10.5 : 6.9)*Math.pow(s,.72)*(I.petit?.86:1)+(I.petit||s<.4?.25:1), a: I.leger ? Math.min(.55,s*.9) : .55 }, ms); }
+  function va(o, ms = 1400) { const a = { ...vue }, b = { ...a, ...o }; b.lon = prox(a.lon, b.lon); inert.x = inert.y = 0; const c = Math.abs(b.lon-a.lon)+Math.abs(b.lat-a.lat) > 40 ? 4 : 0; return tw(ms, t => { for (const k of ['lon','lat','d','k','t','a','o']) vue[k] = a[k]+(b[k]-a[k])*t; vue.d += Math.sin(t*Math.PI)*c; }, t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2); }
+  const loin = (o = {}, ms) => va({ d: dBase, k: 0, t: 0, o: cam.aspect < 1 ? .03 : 0, ...o }, ms);
+  function pres(P, ms = 1900) { const I = P.I, s = P.taille, por = cam.aspect < 1; return va({ lon: (I.aLon+I.mLon)/2, lat: (I.aLat+I.mLat)/2 - (por?0:.6)*s, k: 1, t: 1.0, o: por ? .04 : innerHeight > 560 ? -.075 : -.02, d: (por ? 10.5 : 6.9)*Math.pow(s,.72)*(I.petit?.86:1)+(I.petit||s<.4?.25:1), a: I.leger ? Math.min(.55,s*.9) : .55 }, ms); }
   const cible = new V3(), haut = new V3(), nord = new V3(), est = new V3();
-  function placeCam() {
+  let decale = 0; function placeCam() { if (Math.abs(decale-vue.o) > .0005) { decale = vue.o; const w = innerWidth, h = innerHeight; cam.setViewOffset(w,h,0,Math.round(decale*h),w,h); }
     vue.lat = borne(vue.lat,-78,82); dir(vue.lon,vue.lat,haut); nord.set(0,1,0).addScaledVector(haut,-haut.y).normalize(); est.copy(nord).cross(haut);
     cible.copy(haut).multiplyScalar((R+vue.a*vue.k)*vue.k); cam.position.copy(cible).addScaledVector(haut, Math.cos(vue.t)*vue.d).addScaledVector(nord, -Math.sin(vue.t)*vue.d); cam.up.copy(nord).multiplyScalar(Math.cos(vue.t)).addScaledVector(haut, Math.sin(vue.t));
     if (vue.tremble > 0) cam.position.addScaledVector(est, Math.sin(T.t*60)*vue.tremble); cam.lookAt(cible);
     const v = cam.position.clone().sub(cible).normalize(), s = 1-vue.k*.62; soleil.target.position.copy(cible); soleil.position.copy(cible).addScaledVector(v, 17).addScaledVector(cam.up, 14).addScaledVector(est, -15).addScaledVector(haut, 9*vue.k);
     const e = 13.2*s; if (Math.abs(soleil.shadow.camera.right-e) > .15) { Object.assign(soleil.shadow.camera, { left:-e,right:e,top:e,bottom:-e }); soleil.shadow.camera.updateProjectionMatrix(); }
   }
-  function taille() { const w = innerWidth, h = innerHeight; rend.setSize(w,h); cam.aspect = w/h; cam.updateProjectionMatrix(); const vf = cam.fov*rad/2, hf = Math.atan(Math.tan(vf)*cam.aspect), a = dBase; dBase = (R*1.09)/Math.sin(Math.min(vf,hf)*.97); if (!vue.k) vue.d *= dBase/a; etoiles.material.uniforms.px.value = rend.getPixelRatio(); }
+  function taille() { const w = innerWidth, h = innerHeight; rend.setSize(w,h); cam.aspect = w/h; cam.clearViewOffset(); decale = 0; cam.updateProjectionMatrix(); const vf = cam.fov*rad/2, hf = Math.atan(Math.tan(vf)*cam.aspect), a = dBase; dBase = (R*1.09)/Math.sin(Math.min(vf,hf)*.97); if (!vue.k) vue.d *= dBase/a; etoiles.material.uniforms.px.value = rend.getPixelRatio(); }
 
   // ---------- Véhicule ----------
   const vp = { u: dir(2.4,46.6), h: 2, cap: new V3(0,0,-1), s: .62 };
@@ -204,8 +207,8 @@ const MONDE = (() => {
 
   // ---------- Effets ----------
   function creerEffets() {
-    puffs = new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8), new THREE.MeshStandardMaterial({ color:'#ffffff', roughness:1, emissive:'#cfe4ff', emissiveIntensity:.35 }), 60); puffs.frustumCulled = false; for (let i=0;i<60;i++) traine.l.push({ p:new V3(), v:0 }); scene.add(puffs);
-    conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(.09,.13), new THREE.MeshBasicMaterial({ side:2 }), 170); conf.frustumCulled = false; conf.visible = false; const cs = ['#ff4d5e','#ffc62f','#3fb873','#36a7ff','#a46bff','#ff8a2b']; conf.userData.l = [...Array(170)].map((_,i) => { conf.setColorAt(i, C(cs[i%6])); return { p:new V3(), v:new V3(), r:new V3() }; }); scene.add(conf);
+    puffs = new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8), new THREE.MeshStandardMaterial({ color:'#ffffff', roughness:1, emissive:'#fff1d8', emissiveIntensity:.45 }), 60); puffs.frustumCulled = false; for (let i=0;i<60;i++) traine.l.push({ p:new V3(), v:0 }); scene.add(puffs);
+    conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(.09,.13), new THREE.MeshBasicMaterial({ side:2 }), 170); conf.frustumCulled = false; conf.visible = false; const cs = ['#ee5f45','#f9bc3c','#4fae8c','#2f8fa0','#fff7e6','#f08f97']; conf.userData.l = [...Array(170)].map((_,i) => { conf.setColorAt(i, C(cs[i%6])); return { p:new V3(), v:new V3(), r:new V3() }; }); scene.add(conf);
     fleche = new THREE.Group(); const f = new MODELES.B().k('#ffc62f',[0,.42,0],.62,.84,[Math.PI,0,0],28).c('#ffc62f',[0,1.2,0],.25,.25,.8).s('#ffc62f',[0,1.6,0],[.25,.08,.25]).fin(); f.material = MODELES.MAT.clone(); f.material.emissive = C('#ff9d00'); f.material.emissiveIntensity = .35; fleche.add(f); fleche.visible = false; scene.add(fleche);
     rayon = new THREE.Group(); for (let i=0;i<2;i++) { const a = new THREE.Mesh(new THREE.RingGeometry(.86,1,56).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({ color:'#ffd23c', transparent:true, depthWrite:false, depthTest:false, side:2 })); a.renderOrder = 5; rayon.add(a); } rayon.visible = false; scene.add(rayon);
   }
@@ -213,7 +216,7 @@ const MONDE = (() => {
 
   // Montgolfières
   const ballons = [];
-  function poseBallons(ids) { oteBallons(); const cs = ['#ff5d73','#ffb52b','#3fa9ff']; ids.forEach((id,i) => { const P = pays[id], g = new THREE.Group(), m = MODELES.montgolfiere(cs[i%3]); pose(g,P.I.lon,P.I.lat,H+.45); g.add(m); m.scale.setScalar(.001); tw(700+i*180, t => m.scale.setScalar(Math.max(.001,t*1.12)), rebond); scene.add(g); g.userData.ballon = true; ballons.push({ id, g, m, ph:i*2 }); if (!P.etat) { P.mesh.visible = true; P.mat.u.uP.value = 0; } P.mat.emissiveIntensity = .16; }); }
+  function poseBallons(ids) { oteBallons(); const cs = ['#ee5f45','#f9bc3c','#2f8fa0']; ids.forEach((id,i) => { const P = pays[id], g = new THREE.Group(), m = MODELES.montgolfiere(cs[i%3]); pose(g,P.I.lon,P.I.lat,H+.45); g.add(m); m.scale.setScalar(.001); tw(700+i*180, t => m.scale.setScalar(Math.max(.001,t*1.12)), rebond); scene.add(g); g.userData.ballon = true; ballons.push({ id, g, m, ph:i*2 }); if (!P.etat) { P.mesh.visible = true; P.mat.u.uP.value = 0; } P.mat.emissiveIntensity = .16; }); }
   function oteBallon(id) { const i = ballons.findIndex(b => b.id===id); if (i<0) return; const b = ballons.splice(i,1)[0], P = pays[id]; P.mat.emissiveIntensity = 0; if (!P.etat) P.mesh.visible = false; const s = b.m.scale.x; tw(900, t => { b.m.position.y = t*6; b.m.scale.setScalar(Math.max(.001,s*(1-t))); }, t=>t*t).then(() => { scene.remove(b.g); b.m.geometry.dispose(); }); }
   function oteBallons() { [...ballons].forEach(b => oteBallon(b.id)); }
 
@@ -278,23 +281,23 @@ const MONDE = (() => {
     if (traine.on && t > traine.next && veh) { traine.next = t+.055; const q = traine.l[traine.i++%60]; q.p.set(0,0,-1.05).applyQuaternion(veh.quaternion).multiplyScalar(veh.scale.x).add(veh.position); q.v = 1; }
     traine.l.forEach((q,i) => { q.v = Math.max(0,q.v-dt*.62); o3.position.copy(q.p); o3.quaternion.identity(); o3.scale.setScalar(Math.max(.0001, Math.sin(Math.min(1,q.v*1.02)*Math.PI*.93)*.17)); o3.updateMatrix(); puffs.setMatrixAt(i,o3.matrix); }); puffs.instanceMatrix.needsUpdate = true;
     if (conf.visible) { const c = conf.userData; c.t += dt; c.l.forEach((q,i) => { q.v.addScaledVector(c.u,-6.2*dt).multiplyScalar(1-.9*dt); q.p.addScaledVector(q.v,dt); if (q.p.length()<R+.2) { q.p.setLength(R+.2); q.v.set(0,0,0); } o3.position.copy(q.p); o3.rotation.set(q.r.x+c.t*5,q.r.y+c.t*4,q.r.z); o3.scale.setScalar(Math.max(.001,Math.min(1,(4-c.t)))); o3.updateMatrix(); conf.setMatrixAt(i,o3.matrix); }); conf.instanceMatrix.needsUpdate = true; if (c.t>4) conf.visible = false; }
-    placeVeh(); api.surImage?.(t); rend.render(scene,cam);
+    contour.material.opacity = borne(1-vue.k*2.5,0,1); contour.visible = vue.k < .4; placeVeh(); api.surImage?.(t); rend.render(scene,cam);
   }
 
   function init(canvas) {
-    rend = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); rend.setPixelRatio(Math.min(devicePixelRatio,2)); rend.shadowMap.enabled = true; rend.shadowMap.type = THREE.PCFSoftShadowMap; rend.toneMapping = THREE.NeutralToneMapping; rend.toneMappingExposure = 1.06;
+    rend = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); rend.setPixelRatio(Math.min(devicePixelRatio,2)); rend.shadowMap.enabled = true; rend.shadowMap.type = THREE.PCFSoftShadowMap; rend.toneMapping = THREE.NeutralToneMapping; rend.toneMappingExposure = 1.0; rend.setClearColor(0,0);
     scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(30, 1, .5, 260); const pm = new THREE.PMREMGenerator(rend); scene.environment = pm.fromScene(new THREE.RoomEnvironment(), .04).texture;
-    soleil = new THREE.DirectionalLight('#fff4dd', 2.5); soleil.castShadow = true; soleil.shadow.mapSize.set(2048,2048); soleil.shadow.camera.near = 1; soleil.shadow.camera.far = 60; soleil.shadow.bias = -.0006; soleil.shadow.normalBias = .035; soleil.shadow.radius = 3; scene.add(soleil, soleil.target); hemi = new THREE.HemisphereLight('#d8efff','#e9c8a0',.55); scene.add(hemi);
+    soleil = new THREE.DirectionalLight('#fff4dd', 2.5); soleil.castShadow = true; soleil.shadow.mapSize.set(2048,2048); soleil.shadow.camera.near = 1; soleil.shadow.camera.far = 60; soleil.shadow.bias = -.0006; soleil.shadow.normalBias = .035; soleil.shadow.radius = 3; scene.add(soleil, soleil.target); hemi = new THREE.HemisphereLight('#fff8ec','#f0d9b8',.75); scene.add(hemi);
     creerCiel(); creerEau(); creerTerres(); creerDecor(); creerEffets(); creerPays(); appliqueHeure(0); dBase = 40; taille(); vue.d = dBase; addEventListener('resize', taille); controles(canvas); rend.setAnimationLoop(image);
   }
   // Portraits des personnages, dessinés une fois au démarrage
   function portraits() {
-    const cv = document.createElement('canvas'), r = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true, preserveDrawingBuffer:true }); r.setPixelRatio(1); r.setSize(300,300); r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(new THREE.RoomEnvironment(),.04).texture; s.environmentIntensity = .6; const l = new THREE.DirectionalLight('#fff3dc',2.5); l.position.set(-3,5,5); l.castShadow = true; Object.assign(l.shadow.camera,{left:-1.6,right:1.6,top:1.6,bottom:-1.6}); l.shadow.normalBias=.02; s.add(l, new THREE.HemisphereLight('#d8efff','#e9c8a0',.7)); const c = new THREE.PerspectiveCamera(26,1,.1,30), out = {};
+    const cv = document.createElement('canvas'), r = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true, preserveDrawingBuffer:true }); r.setPixelRatio(1); r.setSize(360,360); r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(new THREE.RoomEnvironment(),.04).texture; s.environmentIntensity = .6; const l = new THREE.DirectionalLight('#fff3dc',2.5); l.position.set(-3,5,5); l.castShadow = true; Object.assign(l.shadow.camera,{left:-1.6,right:1.6,top:1.6,bottom:-1.6}); l.shadow.normalBias=.02; s.add(l, new THREE.HemisphereLight('#d8efff','#e9c8a0',.7)); const c = new THREE.PerspectiveCamera(26,1,.1,30), out = {};
     const prend = (k,m,ry=-.38,rx=0) => { const g = new THREE.Group(); g.add(m); m.rotation.set(rx,ry,0); s.add(g); const b = new THREE.Box3().setFromObject(g,true), z = b.getBoundingSphere(new THREE.Sphere()), ce = b.getCenter(new V3()), e = b.getSize(new V3()), d = Math.max(e.x,e.y)*.54/Math.tan(13*rad)+e.z*.5; c.position.set(ce.x,ce.y+d*.14,ce.z+d); c.lookAt(ce); r.render(s,c); out[k] = cv.toDataURL('image/png'); s.remove(g); };
     for (const I of PAYS) prend(I.id, MODELES.animal(I.leger ? I.id : I.animal)); for (const k in DINOS) prend('d_'+k, MODELES.animal(DINOS[k].id), -.6); for (const k of ['avion','fusee','ptero','helico','soucoupe','dragon']) { const v = MODELES.vehicule(k); v.userData.anime(.12); prend(k, v, -.7, .18); } prend('oeuf', MODELES.oeuf(), 0); pm.dispose(); r.dispose(); r.forceContextLoss(); return out;
   }
   const ecran = (lon,lat,h=0) => { const p = dir(lon,lat).multiplyScalar(R+H+h), v = p.clone().sub(cam.position), face = p.clone().normalize().dot(cam.position.clone().normalize()) > R/cam.position.length()-.05; p.project(cam); return { x:(p.x+1)/2*innerWidth, y:(1-p.y)/2*innerHeight, face: vue.k>.2 || face }; };
   function remise() { tweens.clear(); annulePiece(); for (const g of scene.children.filter(o => o.userData.ballon)) { scene.remove(g); g.children[0].geometry?.dispose(); } ballons.length = 0; if (lueur) { scene.remove(lueur); lueur.geometry.dispose(); lueur = null; } vp.s = .62; for (const P of Object.values(pays)) etat(P,P.etat); fleche.visible = rayon.visible = false; traine.on = false; conf.visible = false; for (const k in cont) cont[k].material.emissiveIntensity = 0; vue.tremble = 0; api.tourne = 0; api.suis = null; vp.pique = vp.roule = vp.vrille = 0; enVrille = false; }
   Object.defineProperties(api, { dBase: { get: () => dBase }, piece: { get: () => piece } });
-  return Object.assign(api, { init, portraits, tw, va, loin, pres, vol, pirouette, vehicule, etat, cache, brille, peint, confettis, poseBallons, oteBallon, oteBallons, eclaire, continent, debutPiece, finPiece, retourPiece, ecran, ecart, dir, versLL, remise, vp, heure: appliqueHeure, T, saut: (id,s=1.6) => pays[id].saut = s, _: () => ({ rend, scene, cam }) });
+  return Object.assign(api, { init, portraits, tw, va, loin, pres, recule, vol, pirouette, vehicule, etat, cache, brille, peint, confettis, poseBallons, oteBallon, oteBallons, eclaire, continent, debutPiece, finPiece, retourPiece, ecran, ecart, dir, versLL, remise, vp, heure: appliqueHeure, T, saut: (id,s=1.6) => pays[id].saut = s, _: () => ({ rend, scene, cam }) });
 })();

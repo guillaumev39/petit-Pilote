@@ -18,5 +18,5 @@ Site statique, sans build. `textes.js` et `pays2.js` contiennent les phrases (ch
 - Frontières : Natural Earth (domaine public), simplifiées
 - 3D : three.js (MIT)
 - Drapeaux : flag-icons (MIT)
-- Police : Baloo 2 (SIL OFL 1.1)
+- Police : Fredoka (SIL OFL 1.1)
 - Voix de synthèse Piper : SIWIS (CC-BY 4.0) en français, Cori (domaine public) en anglais
