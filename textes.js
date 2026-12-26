@@ -2,7 +2,7 @@
 // Changer une phrase ici ne change pas la voix : il faut régénérer voix.js.
 const PAYS = [
   { id:'FR', nom:'la France', en:'en France', court:'FRANCE', ami:'Gaston le coq', animal:'coq', region:'Europe',
-    lon:2.4, lat:46.6, aLon:3.6, aLat:45.2, mLon:1.6, mLat:47.8, arbre:'rond', ton:1.12,
+    lon:2.4, lat:46.6, aLon:3.7, aLat:45.2, mLon:.9, mLat:47.9, arbre:'rond', ton:1.12,
     ind1:"C'est en Europe.", ind2:"C'est un pays qui a presque six côtés, au bord de l'océan Atlantique.",
     faits:["La tour Eiffel est à Paris. Paris, c'est la capitale de la France.","Vue de haut, la France a presque six côtés. On l'appelle l'Hexagone !","En France, on fabrique des centaines de fromages différents.","Le mont Blanc est la plus haute montagne de France. Il est tout blanc de neige !","Le drapeau de la France est bleu, blanc, rouge.","Pour aller de la France à Singapour, l'avion vole pendant environ treize heures !"] },
   { id:'SG', nom:'Singapour', en:'à Singapour', court:'SINGAPOUR', ami:'Lola la loutre', animal:'loutre', region:'Asie', petit:true,
@@ -82,8 +82,6 @@ const PHRASES = {
   album:"Voici tous les pays que tu as trouvés.",
   inconnu:"Celui-là, tu ne l'as pas encore trouvé.",
   fini:"Incroyable ! Tu as retrouvé tous les pays. La planète est magnifique !",
-  o_atl:"Plouf ! Ça, c'est l'océan Atlantique.", o_pac:"Plouf ! Ça, c'est l'océan Pacifique.", o_ind:"Plouf ! Ça, c'est l'océan Indien.",
-  o_arc:"Brrr ! Ça, c'est l'océan Arctique.", o_aus:"Brrr ! Ça, c'est l'océan Austral.", o_med:"Plouf ! Ça, c'est la mer Méditerranée.",
 };
 
 // ---------- English ----------
@@ -137,12 +135,10 @@ const EN = {
     explorer:"You can explore! Click anywhere, and I will tell you what it is called.",
     album:"Here are all the countries you found.", inconnu:"You have not found this one yet.",
     fini:"Amazing! You found all the countries. The planet is beautiful!",
-    o_atl:"Splash! This is the Atlantic Ocean.", o_pac:"Splash! This is the Pacific Ocean.", o_ind:"Splash! This is the Indian Ocean.",
-    o_arc:"Brrr! This is the Arctic Ocean.", o_aus:"Brrr! This is the Southern Ocean.", o_med:"Splash! This is the Mediterranean Sea.",
   },
 };
 const maj = s => s[0].toUpperCase() + s.slice(1);
-const infoPays = (p, l) => l === 'en' ? { ...p, ...EN.pays[p.id] } : p;
+const infoPays = (p, l) => l === 'en' ? { ...p, ...(p.mer ? LIEUX_EN : EN.pays)[p.id] } : p;
 const infoDino = (k, l) => l === 'en' ? { ...DINOS[k], ...EN.dinos[k] } : DINOS[k];
 function phrases(l) {
   const o = { ...(l === 'en' ? EN.phrases : PHRASES) };
@@ -170,6 +166,12 @@ function phrases(l) {
     o[s+'ind1'] = p.ind1; o[s+'ind2'] = p.ind2;
     p.faits.forEach((f, i) => o[s+'fait'+i] = f);
   }
+  for (const q of LIEUX) { const p = infoPays(q, l), s = 'p_' + p.id + '_', froid = q.pole || ['ARC','AUS'].includes(q.id);
+    o[s+'nom'] = maj(p.nom) + (l === 'en' ? '!' : ' !'); o[s+'ind1'] = p.ind1; o[s+'ind2'] = p.ind2; p.faits.forEach((f, i) => o[s+'fait'+i] = f);
+    o[s+'bonjour'] = l === 'en' ? `Hello! I am ${p.ami}. I live ${p.en}. Do you know where it is?` : `Bonjour ! Moi, c'est ${p.ami}. Je vis ${p.en}. Tu sais où c'est ?`;
+    o[s+'appel'] = l === 'en' ? `Hi! It's ${p.ami}. Do you remember? Where is ${p.nom}?` : `Coucou ! C'est ${p.ami}. Tu te souviens ? Où est ${p.nom} ?`;
+    o[s+'arrive'] = l === 'en' ? `Welcome to ${p.nom}!` : `Bienvenue ${q.pole ? p.nom.replace('le ', 'au ') : p.en} !`;
+    o['o_'+q.id] = l === 'en' ? `${froid ? "Ooh, it's so cold" : 'Splash'}! This is ${p.nom}.` : `${froid ? "Oh, qu'il fait froid" : 'Plouf'} ! Ça, c'est ${p.nom}.`; }
   for (const k in DINOS) o['d_'+k] = infoDino(k, l).dit;
   return o;
 }
