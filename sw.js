@@ -1,5 +1,5 @@
 // Garde le jeu dans l'appareil : il se relance sans internet une fois chargé.
-const V = 'petit-pilote-8', BASE = ['./', 'police.css?v=8', 'style.css?v=8', 'manifest.webmanifest', 'icone-180.png?v=8', ...['images','interface','three','textes','pays2','portraits','carte','cote','drapeaux','mers','formes','matiere','modeles','monde','sons','son','jeu'].map(f => f+'.js?v=8')];
+const V = 'petit-pilote-9', BASE = ['./', 'police.css?v=9', 'style.css?v=9', 'manifest.webmanifest', 'icone-180.png?v=9', ...['images','interface','three','textes','pays2','portraits','carte','cote','drapeaux','mers','formes','matiere','modeles','monde','sons','son','jeu'].map(f => f+'.js?v=9')];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('petit-pilote-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

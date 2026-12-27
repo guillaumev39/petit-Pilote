@@ -223,11 +223,11 @@
   for (const b of document.querySelectorAll('#langues button')) b.onclick = () => changeLangue(b.dataset.l);
 
   // ---------- Chargement ----------
-  const lots = {}, suites = {}; SON.attendre = l => charge(l).then(() => suites[l]); SON.charger = f => script(f+'.js?v=8');
+  const lots = {}, suites = {}; SON.attendre = l => charge(l).then(() => suites[l]); SON.charger = f => script(f+'.js?v=9');
   // jeu installé sur l'écran d'accueil : tout est mis de côté pour jouer sans internet
-  if ('serviceWorker' in navigator && isSecureContext && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => { if (!(navigator.standalone || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)) return; await new Promise(r => setTimeout(r,20000)); for (const f of [...['','-mers','-pays','-monde'].map(x => `voix${x}-${E.lang}`), ...['accueil','EU','AF','AZ','AN','AS','OC','mer','nuit'].map(x => 'musique-'+x)]) await fetch(f+'.js?v=8').then(x => x.arrayBuffer()).catch(() => {}); }).catch(() => {});
+  if ('serviceWorker' in navigator && isSecureContext && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => { if (!(navigator.standalone || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)) return; await new Promise(r => setTimeout(r,20000)); for (const f of [...['','-mers','-pays','-monde'].map(x => `voix${x}-${E.lang}`), ...['accueil','EU','AF','AZ','AN','AS','OC','mer','nuit'].map(x => 'musique-'+x)]) await fetch(f+'.js?v=9').then(x => x.arrayBuffer()).catch(() => {}); }).catch(() => {});
   const script = s => new Promise((ok,non) => { const x = document.createElement('script'); x.src = s; x.onload = ok; x.onerror = non; document.body.append(x); });
-  const charge = l => lots[l] || (lots[l] = script(`voix-${l}.js?v=8`).catch(() => {}).then(() => { suites[l] = Promise.all([`voix-mers-${l}.js?v=8`,`voix-pays-${l}.js?v=8`,`voix-monde-${l}.js?v=8`].map(f => script(f).catch(() => {}))); }));
+  const charge = l => lots[l] || (lots[l] = script(`voix-${l}.js?v=9`).catch(() => {}).then(() => { suites[l] = Promise.all([`voix-mers-${l}.js?v=9`,`voix-pays-${l}.js?v=9`,`voix-monde-${l}.js?v=9`].map(f => script(f).catch(() => {}))); }));
   const voixPrete = () => charge(E.lang); const j = window.avance, souffle = () => new Promise(r => setTimeout(r,30));
   (async () => { j(74); await souffle();
     try { M.init($('#c')); } catch (e) { $('#charge').innerHTML = '<b>Ce navigateur ne peut pas afficher la 3D. Essayez Chrome, Edge ou Safari à jour.</b>'; throw e; }
