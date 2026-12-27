@@ -26,6 +26,6 @@ Site statique, sans build ni requête extérieure. `textes.js`, `pays2.js` et `m
 - Frontières : Natural Earth (domaine public), simplifiées
 - 3D : three.js (MIT)
 - Drapeaux : flag-icons (MIT)
-- Police : Fredoka (SIL OFL 1.1)
+- Polices : Fredoka, Nunito et Fraunces (SIL OFL 1.1)
 - Instruments : MuseScore General (MIT)
 - Voix de synthèse : Kokoro (Apache 2.0) et Piper, d'après le corpus SIWIS (CC-BY 4.0) en français et Cori (domaine public) en anglais

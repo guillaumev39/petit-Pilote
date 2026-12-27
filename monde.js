@@ -420,7 +420,7 @@ const MONDE = (() => {
     if (traine.on && t > traine.next && veh) { traine.next = t+.055; const q = traine.l[traine.i++%60]; q.p.set(0,0,-1.05).applyQuaternion(veh.quaternion).multiplyScalar(veh.scale.x).add(veh.position); q.v = 1; }
     traine.l.forEach((q,i) => { q.v = Math.max(0,q.v-dt*.62); o3.position.copy(q.p); o3.quaternion.identity(); o3.scale.setScalar(Math.max(.0001, Math.sin(Math.min(1,q.v*1.02)*Math.PI*.93)*.17)); o3.updateMatrix(); puffs.setMatrixAt(i,o3.matrix); }); puffs.instanceMatrix.needsUpdate = true;
     if (conf.visible) { const c = conf.userData; c.t += dt; c.l.forEach((q,i) => { q.v.addScaledVector(c.u,-6.2*dt).multiplyScalar(1-.9*dt); q.p.addScaledVector(q.v,dt); if (q.p.length()<R+.2) { q.p.setLength(R+.2); q.v.set(0,0,0); } o3.position.copy(q.p); o3.rotation.set(q.r.x+c.t*5,q.r.y+c.t*4,q.r.z); o3.scale.setScalar(Math.max(.001,Math.min(1,(4-c.t)))); o3.updateMatrix(); conf.setMatrixAt(i,o3.matrix); }); conf.instanceMatrix.needsUpdate = true; if (c.t>4) conf.visible = false; }
-    halo.material.uniforms.f.value = borne(1-vue.k*1.6,0,1); halo.visible = halo.userData.lis.visible = vue.k<.62; placeVeh(); api.surImage?.(t);
+    halo.material.uniforms.f.value = borne(1-vue.k*1.6,0,1); halo.visible = halo.userData.lis.visible = vue.k<.62; placeVeh(); cam.updateMatrixWorld(); api.surImage?.(t);
     if (post.on) { rend.setRenderTarget(post.A); rend.autoClear = true; rend.render(fond.s,fond.c); rend.autoClear = false; rend.clearDepth(); rend.render(scene,cam); post.finit(); } else { rend.setRenderTarget(null); rend.autoClear = true; rend.render(fond.s,fond.c); rend.autoClear = false; rend.clearDepth(); rend.render(scene,cam); }
   }
 

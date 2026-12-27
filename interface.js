@@ -53,7 +53,7 @@ const SCENETTE = (() => {
 (() => {
   const $ = s => document.querySelector(s); let langue = 'fr'; try { langue = JSON.parse(localStorage.getItem('petit-pilote'))?.lang==='en' ? 'en' : 'fr'; } catch {}
   DECOR.logo($('#charge h1'), langue, document.title); DECOR.dessine(); document.body.classList.add('pret');
-  const V = '?v=7', L = [['three',8],['textes',1],['pays2',1],['portraits',12],['carte',7],['cote',3],['drapeaux',4],['mers',1],['formes',33],['matiere',1],['modeles',1],['monde',1],['sons',4],['son',1],['jeu',1]], tot = L.reduce((a,x) => a+x[1],0); let fait = 0;
+  const V = '?v=8', L = [['three',8],['textes',1],['pays2',1],['portraits',12],['carte',7],['cote',3],['drapeaux',4],['mers',1],['formes',33],['matiere',1],['modeles',1],['monde',1],['sons',4],['son',1],['jeu',1]], tot = L.reduce((a,x) => a+x[1],0); let fait = 0;
   window.avance = x => { $('#jauge').style.width = x+'%'; $('.avion-c').style.left = x+'%'; };
   const un = ([n,p], essai = 0) => { const s = document.createElement('script'); s.async = false; s.src = n+'.js'+V; s.onload = () => { fait += p; if (n==='portraits') { const a = $('.avion-c'); a.replaceChildren(DECOR.image(PORTRAITS.avion)); a.classList.add('la'); } window.avance(6+fait/tot*64); }; s.onerror = () => { $('#charge p').hidden = false; }; document.body.append(s); };
   window.avance(4); L.forEach(x => un(x));

@@ -46,18 +46,19 @@
   function titre(id) { clearTimeout(tamp); const h = $('#titre'); h.hidden = !id; $('#hud').classList.toggle('arrive', !!id); h.replaceChildren(); if (!id) return; const f = new Image(); f.src = DRAPEAUX[id]; f.alt=''; h.append(f); h.style.setProperty('--n', I(id).court.length); h.append(relief(I(id).court), etoiles(Math.max(niveau(id), E.pays[id]?.best||0))); tamp = setTimeout(() => SON.fx('tampon'), 860); { const n = Math.max(niveau(id), E.pays[id]?.best||0), j = jeton; for (let i=1;i<=n;i++) setTimeout(() => { if (j===jeton && !h.hidden) SON.fx('etoile'+i); }, 700+180*i+160); } const a = $('#ami'); a.classList.remove('gagne'); void a.offsetWidth; a.classList.add('gagne'); SCENETTE.joie(); }
   let etiqP = null, etiqT = 0;
   function etiquette(txt, id, lon, lat, ms = 2800) { const e = $('#etiq'); e.replaceChildren(); if (DRAPEAUX[id]) { const f = new Image(); f.src = DRAPEAUX[id]; f.alt=''; e.append(f); } e.append(txt); etiqP = { lon, lat }; e.hidden = false; clearTimeout(etiqT); etiqT = setTimeout(() => { e.hidden = true; etiqP = null; }, ms); }
-  // Noms écrits sur les pays découverts : promenade et bilan du soir. Jamais pendant une question, ce serait la réponse.
-  const noms = new Map(); let nomsT = 0;
-  const NOMS_UI = '#ami,#maison,#coin,#gauche,#droite,#titre,#suite,#soleil,#guirlande,#etiq';
-  function nomsVus() { if (M.piece || !$('#cadeau').hidden) return []; return mode==='explorer' ? [...connus(), ...marins()].map(p => p.id) : mode==='nuit' && !$('#nuit').hidden ? [...new Set(etapes.filter(Boolean))] : []; }
+  // Noms écrits sur les pays découverts, partout où l'on voit la planète. Le nom suit la couleur : pendant une question, le pays cherché et ses leurres perdent les deux.
+  const noms = new Map(); let nomsT = 0; for (const f of ['900 16px Nunito','italic 600 16px Fraunces']) document.fonts?.load(f).catch(() => {});
+  const NOMS_UI = '#ami,#maison,#coin,#gauche,#droite,#titre,#suite,#soleil,#guirlande,#etiq,#ampoule,#trajet,#logo,#vehicules,#jouer,#langues,#b-parents,.tuile';
+  function nomsVus() { if (!['accueil','explorer','jeu','arrive','nuit'].includes(mode) || !$('#cadeau').hidden) return []; const cache = M.piece ? M.piece.P.id : mode==='jeu' ? amiId : null; return [...connus(), ...marins()].map(p => p.id).filter(id => id!==cache && M.pays[id].etat); }
   function poseNoms(t) {
     const l = nomsVus(); if (!l.length && !noms.size) return;
     const calcule = t-nomsT > .15 || t < nomsT, pt = id => { const Q = M.pays[id], P = Q.I; return M.ecran(P.aLon, P.aLat-(Q.ecume ? Q.taille*3 : 0)); };
-    if (calcule) { nomsT = t;
+    if (calcule) { nomsT = t; $('#noms').className = mode==='arrive' ? 'pres' : '';
       for (const [id,n] of noms) if (!l.includes(id)) { n.e.remove(); noms.delete(id); }
-      for (const id of l) if (!noms.has(id)) { const e = document.createElement('span'); e.textContent = nomPays(id); if (M.pays[id].mer) e.className = 'eau'; $('#noms').append(e); noms.set(id, { e, w:e.offsetWidth, h:e.offsetHeight, vu:false, dy() { return this.h*.9; } }); }
+      for (const id of l) if (!noms.has(id)) { const e = document.createElement('span'); const mer = M.pays[id].mer; e.textContent = mer ? maj(I(id).nom.replace(/^(la |le |les |l'|the )/,'')) : nomPays(id).toUpperCase(); if (mer) e.className = 'eau'; else e.style.setProperty('--g', (.86+.34*Math.min(1,M.pays[id].taille)).toFixed(2)); $('#noms').append(e); noms.set(id, { e, w:0, h:0, vu:false, dy() { return this.h*.9; } }); }
+      for (const n of noms.values()) { n.w = n.e.offsetWidth; n.h = n.e.offsetHeight; }
       const pris = [...document.querySelectorAll(NOMS_UI)].map(e => e.getBoundingClientRect()).filter(r => r.width).map(r => [r.left-4,r.top-4,r.right+4,r.bottom+4]);
-      const poids = id => (noms.get(id).vu ? 1.6 : 1)*(id==='FR'||id==='SG' ? 4 : M.pays[id].taille);
+      const poids = id => (noms.get(id).vu ? 1.6 : 1)*(id===ici && mode==='arrive' ? 9 : id==='FR'||id==='SG' ? 4 : M.pays[id].taille);
       for (const id of [...l].sort((a,b) => poids(b)-poids(a))) { const n = noms.get(id), p = pt(id), x = p.x, y = p.y+n.dy(), b = [x-n.w/2-5, y-n.h/2-2, x+n.w/2+5, y+n.h/2+2];
         n.vu = p.bord > (M.pays[id].I.pole ? .1 : .24) && b[0]>4 && b[2]<innerWidth-4 && b[1]>4 && b[3]<innerHeight-4 && !pris.some(q => b[0]<q[2] && b[2]>q[0] && b[1]<q[3] && b[3]>q[1]);
         n.e.classList.toggle('vu', n.vu); if (n.vu) pris.push(b); } }
@@ -222,11 +223,11 @@
   for (const b of document.querySelectorAll('#langues button')) b.onclick = () => changeLangue(b.dataset.l);
 
   // ---------- Chargement ----------
-  const lots = {}, suites = {}; SON.attendre = l => charge(l).then(() => suites[l]); SON.charger = f => script(f+'.js?v=7');
+  const lots = {}, suites = {}; SON.attendre = l => charge(l).then(() => suites[l]); SON.charger = f => script(f+'.js?v=8');
   // jeu installé sur l'écran d'accueil : tout est mis de côté pour jouer sans internet
-  if ('serviceWorker' in navigator && isSecureContext && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => { if (!(navigator.standalone || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)) return; await new Promise(r => setTimeout(r,20000)); for (const f of [...['','-mers','-pays','-monde'].map(x => `voix${x}-${E.lang}`), ...['accueil','EU','AF','AZ','AN','AS','OC','mer','nuit'].map(x => 'musique-'+x)]) await fetch(f+'.js?v=7').then(x => x.arrayBuffer()).catch(() => {}); }).catch(() => {});
+  if ('serviceWorker' in navigator && isSecureContext && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => { if (!(navigator.standalone || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)) return; await new Promise(r => setTimeout(r,20000)); for (const f of [...['','-mers','-pays','-monde'].map(x => `voix${x}-${E.lang}`), ...['accueil','EU','AF','AZ','AN','AS','OC','mer','nuit'].map(x => 'musique-'+x)]) await fetch(f+'.js?v=8').then(x => x.arrayBuffer()).catch(() => {}); }).catch(() => {});
   const script = s => new Promise((ok,non) => { const x = document.createElement('script'); x.src = s; x.onload = ok; x.onerror = non; document.body.append(x); });
-  const charge = l => lots[l] || (lots[l] = script(`voix-${l}.js?v=7`).catch(() => {}).then(() => { suites[l] = Promise.all([`voix-mers-${l}.js?v=7`,`voix-pays-${l}.js?v=7`,`voix-monde-${l}.js?v=7`].map(f => script(f).catch(() => {}))); }));
+  const charge = l => lots[l] || (lots[l] = script(`voix-${l}.js?v=8`).catch(() => {}).then(() => { suites[l] = Promise.all([`voix-mers-${l}.js?v=8`,`voix-pays-${l}.js?v=8`,`voix-monde-${l}.js?v=8`].map(f => script(f).catch(() => {}))); }));
   const voixPrete = () => charge(E.lang); const j = window.avance, souffle = () => new Promise(r => setTimeout(r,30));
   (async () => { j(74); await souffle();
     try { M.init($('#c')); } catch (e) { $('#charge').innerHTML = '<b>Ce navigateur ne peut pas afficher la 3D. Essayez Chrome, Edge ou Safari à jour.</b>'; throw e; }
